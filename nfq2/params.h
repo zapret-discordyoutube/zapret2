@@ -55,6 +55,7 @@ extern const char *fake_http_request_default;
 extern const uint8_t fake_tls_clienthello_default[680];
 
 enum log_target { LOG_TARGET_CONSOLE=0, LOG_TARGET_FILE, LOG_TARGET_SYSLOG, LOG_TARGET_ANDROID };
+enum app_known_status { APP_ANY=0, APP_KNOWN=1, APP_UNKNOWN=2};
 
 struct desync_profile
 {
@@ -81,6 +82,7 @@ struct desync_profile
 #if HAS_APPLIST == 1
 	struct appfilter_head filter_applist;
 	bool filter_applist_neg;
+	enum app_known_status app_status;
 #endif
 
 	// list of pointers to ipsets

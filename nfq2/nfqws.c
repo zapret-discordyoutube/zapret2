@@ -1919,6 +1919,7 @@ static void exithelp(void)
 #if HAS_APPLIST == 1
 		" --filter-applist=name[,name,...]\t\t\t; per profile process list filter\n"
 		" --filter-applist-neg=[0|1]\t\t\t\t; invert applist filter\n"
+		" --filter-app_status=known|unknown\t\t\t; is process name known ?\n"
 #endif
 #ifdef __linux__
 		" --filter-mark=mark[/mask]\t\t\t\t; filter by fwmark. mark and mask can be decimal or 0xHEX\n"
@@ -2080,6 +2081,7 @@ enum opt_indices {
 #if HAS_APPLIST == 1
 	IDX_FILTER_APPLIST,
 	IDX_FILTER_APPLIST_NEG,
+	IDX_FILTER_APP_STATUS,
 #endif
 #ifdef __linux__
 	IDX_FILTER_MARK,
@@ -2197,6 +2199,7 @@ static const struct option long_options[] = {
 #if HAS_APPLIST == 1
 	[IDX_FILTER_APPLIST] = {"filter-applist", required_argument, 0, 0},
 	[IDX_FILTER_APPLIST_NEG] = {"filter-applist-neg", optional_argument, 0, 0},
+	[IDX_FILTER_APP_STATUS] = {"filter-app-status", required_argument, 0, 0},
 #endif
 #ifdef __linux__
 	[IDX_FILTER_MARK] = {"filter-mark", required_argument, 0, 0},
@@ -2958,6 +2961,17 @@ int main(int argc, char **argv)
 			dp->filter_applist_neg = !optarg || atoi(optarg);
 			dp->b_filter_applist_neg = true;
 			break;
+		case IDX_FILTER_APP_STATUS:
+			if (!strcmp(optarg,"known"))
+				dp->app_status = APP_KNOWN;
+			else if (!strcmp(optarg,"unknown"))
+				dp->app_status = APP_UNKNOWN;
+			else
+			{
+				DLOG_ERR("invalid app status : %s\n", optarg);
+				exit_clean(1);
+			}
+			break;
 #endif
 #ifdef __linux__
 		case IDX_FILTER_MARK:
@@ -3364,7 +3378,7 @@ fmark_err:
 		}
 
 #if HAS_APPLIST == 1
-		if (!LIST_EMPTY(&dp->filter_applist))
+		if (!LIST_EMPTY(&dp->filter_applist) || dp->app_status!=APP_ANY)
 		{
 			params.applist_present = true;
 			if (params.ctrack_disable)

@@ -240,8 +240,11 @@ static bool dp_match(
 
 #if HAS_APPLIST == 1
 	// fast path pre-check
-	if (!LIST_EMPTY(&dp->filter_applist) && !match->process_name)
+	if ((dp->app_status==APP_KNOWN || !LIST_EMPTY(&dp->filter_applist)) && !match->process_name ||
+		dp->app_status==APP_UNKNOWN && match->process_name)
+	{
 		return false;
+	}
 #endif
 
 
@@ -271,9 +274,9 @@ static bool dp_match(
 #endif
 
 #if HAS_APPLIST == 1
-	if (!LIST_EMPTY(&dp->filter_applist) && match->process_name)
+	if (!LIST_EMPTY(&dp->filter_applist))
 	{
-		// full list check
+		// full list check. process_name=NULL pre-checked
 		struct appfilter *item;
 		bool in_list = false;
 		// walk all links to applists in the filter
